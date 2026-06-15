@@ -60,6 +60,14 @@ describe("environment validation", () => {
     expect(() => getServerEnv()).toThrowError(/not configured correctly/i);
     vi.unstubAllEnvs();
   });
+
+  it("surfaces ai_not_configured when live mode lacks a key", () => {
+    vi.stubEnv("AI_MODE", "live");
+    let thrown: unknown;
+    try { getServerEnv(); } catch (e) { thrown = e; }
+    expect(thrown).toMatchObject({ code: "ai_not_configured", status: 503 });
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("AI access control", () => {

@@ -36,6 +36,10 @@ export function parseServerEnv(
 export function getServerEnv(): ServerEnv {
   const parsed = serverEnvSchema.safeParse(process.env);
   if (!parsed.success) {
+    const { fieldErrors } = parsed.error.flatten();
+    if (fieldErrors.GEMINI_API_KEY) {
+      throw new AppError(503, "ai_not_configured", "GEMINI_API_KEY is required when AI_MODE is live");
+    }
     throw new AppError(
       500,
       "configuration_error",
